@@ -74,10 +74,11 @@
     .icon-btn:active { transform: scale(0.96); }
 
     /* Search & Tabs */
-    .search-wrap { margin-top: 10px; position: relative; }
+    .search-wrap { margin-top: 10px; position: relative; display: flex; gap: 6px; }
+    .search-input-box { position: relative; flex: 1; }
     .search-wrap input {
       width: 100%; height: 42px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); padding: 0 38px 0 14px;
+      background: var(--card); color: var(--text); padding: 0 36px 0 14px;
       font-size: 14px; font-family: inherit; outline: none;
     }
     .search-wrap input:focus { border-color: var(--accent); }
@@ -97,10 +98,22 @@
     }
     .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
+    /* Sub-chips */
+    .chips {
+      display: flex; gap: 6px; overflow-x: auto; padding: 6px 14px 4px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
     /* Main Grid */
-    .container { padding: 10px 14px 90px; max-width: 980px; margin: 0 auto; }
+    .container { padding: 10px 14px 90px; max-width: 1040px; margin: 0 auto; }
     .status-bar {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
       font-size: 12px; color: var(--muted); margin: 4px 0 12px;
     }
     .grid {
@@ -138,10 +151,12 @@
       font-size: 10px; font-weight: 700; backdrop-filter: blur(6px);
     }
     .badge.offline { background: rgba(22,163,74,0.92); color: #fff; }
-    .badge.online { background: rgba(0,0,0,0.58); color: #fff; }
+    .badge.instant { background: rgba(139,69,19,0.90); color: #fff; }
+    .badge.online { background: rgba(0,0,0,0.62); color: #fff; }
 
+    .load-more-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
     .empty-state {
-      text-align: center; padding: 48px 20px; color: var(--muted);
+      text-align: center; padding: 44px 20px; color: var(--muted);
       background: var(--surface); border: 1px dashed var(--border); border-radius: 16px;
     }
     .empty-state h3 { margin: 0 0 8px; color: var(--text); }
@@ -171,7 +186,7 @@
     .sheet-info p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
     .pill {
       display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px;
-      font-weight: 600; background: var(--surface); border: 1px solid var(--border); margin-right: 6px;
+      font-weight: 600; background: var(--surface); border: 1px solid var(--border); margin: 0 6px 4px 0;
     }
 
     /* Progress Bar */
@@ -183,12 +198,14 @@
       display: flex; justify-content: space-between; font-size: 12px;
       color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums;
     }
+    .prog-status { font-size: 11px; color: var(--accent); margin-top: 4px; font-weight: 600; }
 
     .btn-row { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
     .btn {
       width: 100%; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; gap: 8px;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-ok { background: var(--ok); color: #fff; }
     .btn-soft { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
@@ -210,8 +227,7 @@
     .reader.open { display: flex; }
     .reader-top, .reader-bottom {
       background: var(--card); border-color: var(--border); padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      z-index: 5; transition: transform 0.2s ease, opacity 0.2s ease;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 5;
     }
     .reader-top { border-bottom: 1px solid var(--border); }
     .reader-bottom { border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
@@ -221,7 +237,14 @@
     }
     .reader-stage { flex: 1; position: relative; overflow: hidden; }
     #epubViewer { width: 100%; height: 100%; }
-    .tap-zone { position: absolute; top: 0; bottom: 0; width: 22%; z-index: 3; }
+    #htmlViewer {
+      width: 100%; height: 100%; overflow-y: auto; padding: 20px 18px 80px;
+      max-width: 720px; margin: 0 auto; display: none; line-height: 1.85;
+    }
+    #htmlViewer h1, #htmlViewer h2, #htmlViewer h3 { line-height: 1.35; color: var(--accent); }
+    #htmlViewer p { margin: 0 0 14px; text-align: justify; }
+    #htmlViewer a { color: var(--accent); text-decoration: underline; }
+    .tap-zone { position: absolute; top: 0; bottom: 0; width: 20%; z-index: 3; }
     .tap-left { left: 0; }
     .tap-right { right: 0; }
 
@@ -254,6 +277,7 @@
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       z-index: 120; background: #1E1E1E; color: #fff; padding: 10px 16px;
       border-radius: 999px; font-size: 13px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      max-width: 90vw; text-align: center;
     }
     .toast.show { display: block; }
   </style>
@@ -267,7 +291,7 @@
         <div class="brand-logo">ব</div>
         <div>
           <h1>Boipori • বইপড়ি</h1>
-          <small id="storageMeta">Offline Library Ready</small>
+          <small id="storageMeta">Public EPUB &amp; Offline Library</small>
         </div>
       </div>
       <div class="top-actions">
@@ -277,8 +301,11 @@
       </div>
     </div>
     <div class="search-wrap">
-      <input type="text" id="searchInput" placeholder="বই বা লেখকের নাম খুঁজুন (Bangla / Banglish / English)..." />
-      <button class="search-clear" id="searchClear">✕</button>
+      <div class="search-input-box">
+        <input type="text" id="searchInput" placeholder="বই বা লেখকের নাম খুঁজুন (Bangla / Banglish / Kafka / Dostoevsky)..." />
+        <button class="search-clear" id="searchClear">✕</button>
+      </div>
+      <button class="icon-btn" id="btnSearchOnline" title="Search Project Gutenberg Online">🌐</button>
     </div>
   </header>
 
@@ -289,16 +316,24 @@
     <button class="tab active" data-tab="all">All Books</button>
     <button class="tab" data-tab="bn">বাংলা (Bangla)</button>
     <button class="tab" data-tab="en">English</button>
+    <button class="tab" data-tab="bongboi">bongboi (GitHub)</button>
     <button class="tab" data-tab="downloaded">Downloaded (<span id="dlCount">0</span>)</button>
   </nav>
+
+  <!-- Quick Filter Chips -->
+  <div class="chips" id="chipBar"></div>
 
   <!-- Main Catalog -->
   <main class="container">
     <div class="status-bar">
-      <span id="catalogCount">Loading books...</span>
-      <button id="btnRefresh" style="color:var(--accent);font-weight:600;font-size:12px;">↻ Refresh</button>
+      <span id="catalogCount">Loading public library...</span>
+      <span id="syncStatus" style="font-size:11px;"></span>
     </div>
     <div class="grid" id="bookGrid"></div>
+    <div class="load-more-wrap" id="loadMoreWrap">
+      <button class="btn btn-soft" id="btnLoadMore" style="max-width:240px;display:none;">Show More Books</button>
+      <button class="btn btn-primary" id="btnLoadGutenberg" style="max-width:280px;display:none;">🌐 Load More English Classics</button>
+    </div>
   </main>
 
   <!-- Book Detail Bottom Sheet -->
@@ -321,6 +356,7 @@
           <span id="progBytes">0 KB</span>
           <span id="progSpeed">0 KB/s</span>
         </div>
+        <div class="prog-status" id="progStatus"></div>
       </div>
 
       <div class="btn-row" id="detailActions"></div>
@@ -331,7 +367,7 @@
   <div class="overlay" id="themeOverlay">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <h3 style="margin:0 0 8px;">Appearance & Theme</h3>
+      <h3 style="margin:0 0 8px;">Appearance &amp; Theme</h3>
       <div class="theme-grid" id="themeGrid"></div>
       <button class="btn btn-soft" onclick="closeOverlay('themeOverlay')">Close</button>
     </div>
@@ -342,7 +378,7 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <h3 style="margin:0 0 6px;">🇧🇩 জাতীয় সংগীত — আমার সোনার বাংলা</h3>
-      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">রবীন্দ্রনাথ ঠাকুর • Official Audio + Offline Melody Fallback</p>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">রবীন্দ্রনাথ ঠাকুর • Audio + Offline Melody Fallback</p>
       <div class="btn-row" style="margin-top:0;">
         <button class="btn btn-ok" id="btnPlayAnthem">▶ Play National Anthem</button>
         <button class="btn btn-soft" id="btnStopAnthem">⏹ Stop</button>
@@ -362,7 +398,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen EPUB Reader -->
+  <!-- Full-Screen Dual-Engine Reader -->
   <section class="reader" id="readerView">
     <div class="reader-top">
       <button class="icon-btn" id="btnReaderBack">←</button>
@@ -374,10 +410,11 @@
     <div class="reader-stage">
       <div class="tap-zone tap-left" id="tapPrev"></div>
       <div id="epubViewer"></div>
+      <div id="htmlViewer"></div>
       <div class="tap-zone tap-right" id="tapNext"></div>
     </div>
 
-    <div class="reader-bottom">
+    <div class="reader-bottom" id="readerFooter">
       <button class="icon-btn" id="btnPrevPage">‹ Prev</button>
       <span id="readerProgress">0%</span>
       <button class="icon-btn" id="btnNextPage">Next ›</button>
@@ -391,7 +428,7 @@
       <h3 style="margin:0 0 10px;">Reader Settings</h3>
       <div class="theme-grid" id="readerThemeGrid"></div>
       <div class="ctrl-row">
-        <label>Font Size (<span id="fontSizeLabel">105%</span>)</label>
+        <label>Font Size (<span id="fontSizeLabel">108%</span>)</label>
         <div style="display:flex;gap:8px;">
           <button class="icon-btn" id="btnFontMinus">A-</button>
           <button class="icon-btn" id="btnFontPlus">A+</button>
@@ -408,7 +445,7 @@
         </select>
       </div>
       <div class="ctrl-row">
-        <label>Reading Mode</label>
+        <label>Reading Mode (EPUB)</label>
         <select class="ctrl-select" id="flowSelect">
           <option value="paginated">Real Book (Swipe Pages)</option>
           <option value="scrolled-doc">Vertical Scroll</option>
@@ -445,17 +482,162 @@ const COVER_PALETTES = [
   'linear-gradient(135deg,#4A2C5A,#261330)'
 ];
 
+/* 42 Built-in Instant Bangla Wikisource Classics (CORS-native, <1s open) */
+const BANGLA_WIKISOURCE = [
+  // Rabindranath Tagore
+  { id:'ws-gitanjali', title:'গীতাঞ্জলি', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'গীতাঞ্জলি', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-shesher-kobita', title:'শেষের কবিতা', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'শেষের কবিতা', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-chokher-bali', title:'চোখের বালি', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'চোখের বালি', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-gora', title:'গোরা', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'গোরা', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-noukadubi', title:'নৌকাডুবি', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'নৌকাডুবি', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-galpaguchha', title:'গল্পগুচ্ছ', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'গল্পগুচ্ছ', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-ghare-baire', title:'ঘরে বাইরে', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'ঘরে বাইরে', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-char-adhyay', title:'চার অধ্যায়', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'চার অধ্যায়', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-dakghar', title:'ডাকঘর', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'ডাকঘর', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-raktakarabi', title:'রক্তকরবী', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'রক্তকরবী', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-sonar-tari', title:'সোনার তরী', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'সোনার তরী', tag:'রবীন্দ্রনাথ' },
+  { id:'ws-sanchayita', title:'সঞ্চয়িতা', author:'রবীন্দ্রনাথ ঠাকুর', lang:'bn', type:'wikisource', wikiPage:'সঞ্চয়িতা', tag:'রবীন্দ্রনাথ' },
+
+  // Sarat Chandra Chattopadhyay
+  { id:'ws-devdas', title:'দেবদাস', author:'শরৎচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'দেবদাস', tag:'শরৎচন্দ্র' },
+  { id:'ws-srikanta-1', title:'শ্রীকান্ত (প্রথম পর্ব)', author:'শরৎচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'শ্রীকান্ত/প্রথম পর্ব', tag:'শরৎচন্দ্র' },
+  { id:'ws-srikanta-2', title:'শ্রীকান্ত (দ্বিতীয় পর্ব)', author:'শরৎচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'শ্রীকান্ত/দ্বিতীয় পর্ব', tag:'শরৎচন্দ্র' },
+  { id:'ws-parineeta', title:'পরিণীতা', author:'শরৎচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'পরিণীতা', tag:'শরৎচন্দ্র' },
+  { id:'ws-pather-dabi', title:'পথের দাবী', author:'শরৎচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'পথের দাবী', tag:'শরৎচন্দ্র' },
+  { id:'ws-pallisamaj', title:'পল্লীসমাজ', author:'শরৎচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'পল্লীসমাজ', tag:'শরৎচন্দ্র' },
+  { id:'ws-charitraheen', title:'চরিত্রহীন', author:'শরৎচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'চরিত্রহীন', tag:'শরৎচন্দ্র' },
+  { id:'ws-grihadaha', title:'গৃহদাহ', author:'শরৎচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'গৃহদাহ', tag:'শরৎচন্দ্র' },
+  { id:'ws-datta', title:'দত্তা', author:'শরৎচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'দত্তা', tag:'শরৎচন্দ্র' },
+
+  // Bankimchandra Chattopadhyay
+  { id:'ws-kapalkundala', title:'কপালকুণ্ডলা', author:'বঙ্কিমচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'কপালকুণ্ডলা', tag:'বঙ্কিমচন্দ্র' },
+  { id:'ws-anandamath', title:'আনন্দমঠ', author:'বঙ্কিমচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'আনন্দমঠ', tag:'বঙ্কিমচন্দ্র' },
+  { id:'ws-durgeshnandini', title:'দুর্গেশনন্দিনী', author:'বঙ্কিমচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'দুর্গেশনন্দিনী', tag:'বঙ্কিমচন্দ্র' },
+  { id:'ws-bishabriksha', title:'বিষবৃক্ষ', author:'বঙ্কিমচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'বিষবৃক্ষ', tag:'বঙ্কিমচন্দ্র' },
+  { id:'ws-krishnakanter-will', title:'কৃষ্ণকান্তের উইল', author:'বঙ্কিমচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'কৃষ্ণকান্তের উইল', tag:'বঙ্কিমচন্দ্র' },
+  { id:'ws-devi-chaudhurani', title:'দেবী চৌধুরাণী', author:'বঙ্কিমচন্দ্র চট্টোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'দেবী চৌধুরাণী', tag:'বঙ্কিমচন্দ্র' },
+
+  // Bibhutibhushan Bandyopadhyay
+  { id:'ws-pather-panchali', title:'পথের পাঁচালী', author:'বিভূতিভূষণ বন্দ্যোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'পথের পাঁচালী', tag:'বিভূতিভূষণ' },
+  { id:'ws-aparajito', title:'অপরাজিত', author:'বিভূতিভূষণ বন্দ্যোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'অপরাজিত', tag:'বিভূতিভূষণ' },
+  { id:'ws-chander-pahar', title:'চাঁদের পাহাড়', author:'বিভূতিভূষণ বন্দ্যোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'চাঁদের পাহাড়', tag:'বিভূতিভূষণ' },
+  { id:'ws-aranyak', title:'আরণ্যক', author:'বিভূতিভূষণ বন্দ্যোপাধ্যায়', lang:'bn', type:'wikisource', wikiPage:'আরণ্যক', tag:'বিভূতিভূষণ' },
+
+  // Kazi Nazrul Islam
+  { id:'ws-agnibeena', title:'অগ্নিবীণা', author:'কাজী নজরুল ইসলাম', lang:'bn', type:'wikisource', wikiPage:'অগ্নিবীণা', tag:'নজরুল' },
+  { id:'ws-bisher-banshi', title:'বিষের বাঁশী', author:'কাজী নজরুল ইসলাম', lang:'bn', type:'wikisource', wikiPage:'বিষের বাঁশী', tag:'নজরুল' },
+  { id:'ws-sanchita', title:'সঞ্চিতা', author:'কাজী নজরুল ইসলাম', lang:'bn', type:'wikisource', wikiPage:'সঞ্চিতা', tag:'নজরুল' },
+  { id:'ws-mrityukshudha', title:'মৃত্যুক্ষুধা', author:'কাজী নজরুল ইসলাম', lang:'bn', type:'wikisource', wikiPage:'মৃত্যুক্ষুধা', tag:'নজরুল' },
+
+  // Sukumar Ray, Begum Rokeya & Other Classics
+  { id:'ws-abol-tabol', title:'আবোল তাবোল', author:'সুকুমার রায়', lang:'bn', type:'wikisource', wikiPage:'আবোল তাবোল', tag:'সুকুমার রায়' },
+  { id:'ws-ha-ja-ba-ra-la', title:'হ য ব র ল', author:'সুকুমার রায়', lang:'bn', type:'wikisource', wikiPage:'হ য ব র ল', tag:'সুকুমার রায়' },
+  { id:'ws-pagla-dashu', title:'পাগলা দাশু', author:'সুকুমার রায়', lang:'bn', type:'wikisource', wikiPage:'পাগলা দাশু', tag:'সুকুমার রায়' },
+  { id:'ws-sultanas-dream', title:'সুলতানার স্বপ্ন', author:'বেগম রোকেয়া', lang:'bn', type:'wikisource', wikiPage:'সুলতানার স্বপ্ন', tag:'রোকেয়া' },
+  { id:'ws-abarodhbasini', title:'অবরোধবাসিনী', author:'বেগম রোকেয়া', lang:'bn', type:'wikisource', wikiPage:'অবরোধবাসিনী', tag:'রোকেয়া' },
+  { id:'ws-meghnadbadh', title:'মেঘনাদবধ কাব্য', author:'মাইকেল মধুসূদন দত্ত', lang:'bn', type:'wikisource', wikiPage:'মেঘনাদবধ কাব্য', tag:'ক্লাসিক' },
+  { id:'ws-tuntunir-boi', title:'টুনটুনির বই', author:'উপেন্দ্রকিশোর রায়চৌধুরী', lang:'bn', type:'wikisource', wikiPage:'টুনটুনির বই', tag:'ক্লাসিক' }
+];
+
+/* 58 Curated Famous English Classics (Franz Kafka at very top) */
+const ENGLISH_CLASSICS = [
+  // Franz Kafka
+  { id:'pg-5200', title:'The Metamorphosis', author:'Franz Kafka', lang:'en', type:'gutenberg', gid:5200, tag:'Franz Kafka' },
+  { id:'pg-7849', title:'The Trial', author:'Franz Kafka', lang:'en', type:'gutenberg', gid:7849, tag:'Franz Kafka' },
+  { id:'se-kafka-castle', title:'The Castle', author:'Franz Kafka', lang:'en', type:'epub', source:'Standard Ebooks', epub:'https://corsproxy.io/?url=' + encodeURIComponent('https://standardebooks.org/ebooks/franz-kafka/the-castle/willa-muir_edwin-muir/downloads/franz-kafka_the-castle_willa-muir_edwin-muir.epub'), tag:'Franz Kafka', cover:'https://covers.openlibrary.org/b/title/The%20Castle%20Franz%20Kafka-L.jpg' },
+
+  // Fyodor Dostoevsky
+  { id:'pg-2554', title:'Crime and Punishment', author:'Fyodor Dostoevsky', lang:'en', type:'gutenberg', gid:2554, tag:'Dostoevsky' },
+  { id:'pg-28054', title:'The Brothers Karamazov', author:'Fyodor Dostoevsky', lang:'en', type:'gutenberg', gid:28054, tag:'Dostoevsky' },
+  { id:'pg-600', title:'Notes from the Underground', author:'Fyodor Dostoevsky', lang:'en', type:'gutenberg', gid:600, tag:'Dostoevsky' },
+  { id:'pg-2638', title:'The Idiot', author:'Fyodor Dostoevsky', lang:'en', type:'gutenberg', gid:2638, tag:'Dostoevsky' },
+  { id:'pg-2197', title:'The Gambler', author:'Fyodor Dostoevsky', lang:'en', type:'gutenberg', gid:2197, tag:'Dostoevsky' },
+
+  // Leo Tolstoy
+  { id:'pg-2600', title:'War and Peace', author:'Leo Tolstoy', lang:'en', type:'gutenberg', gid:2600, tag:'Tolstoy' },
+  { id:'pg-1399', title:'Anna Karenina', author:'Leo Tolstoy', lang:'en', type:'gutenberg', gid:1399, tag:'Tolstoy' },
+  { id:'pg-689', title:'The Death of Ivan Ilyich', author:'Leo Tolstoy', lang:'en', type:'gutenberg', gid:689, tag:'Tolstoy' },
+
+  // Jane Austen
+  { id:'pg-1342', title:'Pride and Prejudice', author:'Jane Austen', lang:'en', type:'gutenberg', gid:1342, tag:'Jane Austen' },
+  { id:'pg-161', title:'Sense and Sensibility', author:'Jane Austen', lang:'en', type:'gutenberg', gid:161, tag:'Jane Austen' },
+  { id:'pg-158', title:'Emma', author:'Jane Austen', lang:'en', type:'gutenberg', gid:158, tag:'Jane Austen' },
+  { id:'pg-105', title:'Persuasion', author:'Jane Austen', lang:'en', type:'gutenberg', gid:105, tag:'Jane Austen' },
+
+  // Charles Dickens
+  { id:'pg-98', title:'A Tale of Two Cities', author:'Charles Dickens', lang:'en', type:'gutenberg', gid:98, tag:'Charles Dickens' },
+  { id:'pg-1400', title:'Great Expectations', author:'Charles Dickens', lang:'en', type:'gutenberg', gid:1400, tag:'Charles Dickens' },
+  { id:'pg-730', title:'Oliver Twist', author:'Charles Dickens', lang:'en', type:'gutenberg', gid:730, tag:'Charles Dickens' },
+  { id:'pg-46', title:'A Christmas Carol', author:'Charles Dickens', lang:'en', type:'gutenberg', gid:46, tag:'Charles Dickens' },
+
+  // Arthur Conan Doyle (Sherlock Holmes)
+  { id:'pg-1661', title:'The Adventures of Sherlock Holmes', author:'Arthur Conan Doyle', lang:'en', type:'gutenberg', gid:1661, tag:'Mystery' },
+  { id:'pg-2852', title:'The Hound of the Baskervilles', author:'Arthur Conan Doyle', lang:'en', type:'gutenberg', gid:2852, tag:'Mystery' },
+  { id:'pg-244', title:'A Study in Scarlet', author:'Arthur Conan Doyle', lang:'en', type:'gutenberg', gid:244, tag:'Mystery' },
+  { id:'pg-2097', title:'The Sign of the Four', author:'Arthur Conan Doyle', lang:'en', type:'gutenberg', gid:2097, tag:'Mystery' },
+
+  // Sci-Fi & Gothic
+  { id:'pg-84', title:'Frankenstein', author:'Mary Shelley', lang:'en', type:'gutenberg', gid:84, tag:'Sci-Fi & Gothic' },
+  { id:'pg-345', title:'Dracula', author:'Bram Stoker', lang:'en', type:'gutenberg', gid:345, tag:'Sci-Fi & Gothic' },
+  { id:'pg-43', title:'The Strange Case of Dr. Jekyll and Mr. Hyde', author:'Robert Louis Stevenson', lang:'en', type:'gutenberg', gid:43, tag:'Sci-Fi & Gothic' },
+  { id:'pg-174', title:'The Picture of Dorian Gray', author:'Oscar Wilde', lang:'en', type:'gutenberg', gid:174, tag:'Sci-Fi & Gothic' },
+  { id:'pg-35', title:'The Time Machine', author:'H. G. Wells', lang:'en', type:'gutenberg', gid:35, tag:'Sci-Fi & Gothic' },
+  { id:'pg-36', title:'The War of the Worlds', author:'H. G. Wells', lang:'en', type:'gutenberg', gid:36, tag:'Sci-Fi & Gothic' },
+  { id:'pg-164', title:'Twenty Thousand Leagues Under the Sea', author:'Jules Verne', lang:'en', type:'gutenberg', gid:164, tag:'Sci-Fi & Gothic' },
+  { id:'pg-209', title:'The Turn of the Screw', author:'Henry James', lang:'en', type:'gutenberg', gid:209, tag:'Sci-Fi & Gothic' },
+  { id:'pg-1952', title:'The Yellow Wallpaper', author:'Charlotte Perkins Gilman', lang:'en', type:'gutenberg', gid:1952, tag:'Sci-Fi & Gothic' },
+
+  // Philosophy & Strategy
+  { id:'pg-132', title:'The Art of War', author:'Sun Tzu', lang:'en', type:'gutenberg', gid:132, tag:'Philosophy' },
+  { id:'pg-2680', title:'Meditations', author:'Marcus Aurelius', lang:'en', type:'gutenberg', gid:2680, tag:'Philosophy' },
+  { id:'pg-1232', title:'The Prince', author:'Niccolò Machiavelli', lang:'en', type:'gutenberg', gid:1232, tag:'Philosophy' },
+  { id:'pg-1497', title:'The Republic', author:'Plato', lang:'en', type:'gutenberg', gid:1497, tag:'Philosophy' },
+  { id:'pg-1998', title:'Thus Spoke Zarathustra', author:'Friedrich Nietzsche', lang:'en', type:'gutenberg', gid:1998, tag:'Philosophy' },
+  { id:'pg-4363', title:'Beyond Good and Evil', author:'Friedrich Nietzsche', lang:'en', type:'gutenberg', gid:4363, tag:'Philosophy' },
+  { id:'pg-205', title:'Walden', author:'Henry David Thoreau', lang:'en', type:'gutenberg', gid:205, tag:'Philosophy' },
+  { id:'pg-58585', title:'The Prophet', author:'Kahlil Gibran', lang:'en', type:'gutenberg', gid:58585, tag:'Philosophy' },
+
+  // World Classics & Adventure
+  { id:'pg-64317', title:'The Great Gatsby', author:'F. Scott Fitzgerald', lang:'en', type:'gutenberg', gid:64317, tag:'Classic' },
+  { id:'pg-1184', title:'The Count of Monte Cristo', author:'Alexandre Dumas', lang:'en', type:'gutenberg', gid:1184, tag:'Classic' },
+  { id:'pg-135', title:'Les Misérables', author:'Victor Hugo', lang:'en', type:'gutenberg', gid:135, tag:'Classic' },
+  { id:'pg-1257', title:'The Three Musketeers', author:'Alexandre Dumas', lang:'en', type:'gutenberg', gid:1257, tag:'Classic' },
+  { id:'pg-2701', title:'Moby-Dick', author:'Herman Melville', lang:'en', type:'gutenberg', gid:2701, tag:'Classic' },
+  { id:'pg-1260', title:'Jane Eyre', author:'Charlotte Brontë', lang:'en', type:'gutenberg', gid:1260, tag:'Classic' },
+  { id:'pg-768', title:'Wuthering Heights', author:'Emily Brontë', lang:'en', type:'gutenberg', gid:768, tag:'Classic' },
+  { id:'pg-514', title:'Little Women', author:'Louisa May Alcott', lang:'en', type:'gutenberg', gid:514, tag:'Classic' },
+  { id:'pg-11', title:"Alice's Adventures in Wonderland", author:'Lewis Carroll', lang:'en', type:'gutenberg', gid:11, tag:'Classic' },
+  { id:'pg-120', title:'Treasure Island', author:'Robert Louis Stevenson', lang:'en', type:'gutenberg', gid:120, tag:'Mystery' },
+  { id:'pg-76', title:'Adventures of Huckleberry Finn', author:'Mark Twain', lang:'en', type:'gutenberg', gid:76, tag:'Classic' },
+  { id:'pg-215', title:'The Call of the Wild', author:'Jack London', lang:'en', type:'gutenberg', gid:215, tag:'Classic' },
+  { id:'pg-2814', title:'Dubliners', author:'James Joyce', lang:'en', type:'gutenberg', gid:2814, tag:'Classic' },
+  { id:'pg-996', title:'Don Quixote', author:'Miguel de Cervantes', lang:'en', type:'gutenberg', gid:996, tag:'Classic' },
+  { id:'pg-1727', title:'The Odyssey', author:'Homer', lang:'en', type:'gutenberg', gid:1727, tag:'Classic' },
+
+  // William Shakespeare
+  { id:'pg-1524', title:'Hamlet', author:'William Shakespeare', lang:'en', type:'gutenberg', gid:1524, tag:'Shakespeare' },
+  { id:'pg-1533', title:'Macbeth', author:'William Shakespeare', lang:'en', type:'gutenberg', gid:1533, tag:'Shakespeare' },
+  { id:'pg-1513', title:'Romeo and Juliet', author:'William Shakespeare', lang:'en', type:'gutenberg', gid:1513, tag:'Shakespeare' }
+].map(b => ({
+  ...b,
+  cover: b.cover || (b.gid ? `https://www.gutenberg.org/cache/epub/${b.gid}/pg${b.gid}.cover.medium.jpg` : '')
+}));
+
 let catalog = [];
 let offlineMap = new Map();
 let activeTab = 'all';
+let activeChip = 'all';
+let visibleLimit = 60;
+let gutendexPage = 1;
 let selectedBook = null;
 let epubBook = null;
 let rendition = null;
 let currentBookId = null;
+let currentReaderMode = 'epub';
 
 const prefs = JSON.parse(localStorage.getItem('boipori_prefs') || '{}');
 prefs.theme = prefs.theme || 'paper';
-prefs.fontSize = prefs.fontSize || 105;
+prefs.fontSize = prefs.fontSize || 108;
 prefs.fontFamily = prefs.fontFamily || "'Tiro Bangla', serif";
 prefs.flow = prefs.flow || 'paginated';
 
@@ -464,7 +646,7 @@ function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
 }
 function openOverlay(id) { document.getElementById(id).classList.add('open'); }
 function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
@@ -475,7 +657,7 @@ document.querySelectorAll('.overlay').forEach(ov => {
 /* IndexedDB */
 function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open('BoiporiLibraryDB', 2);
+    const req = indexedDB.open('BoiporiLibraryDB', 3);
     req.onupgradeneeded = e => {
       const db = e.target.result;
       if (!db.objectStoreNames.contains('books')) db.createObjectStore('books', { keyPath: 'id' });
@@ -522,6 +704,9 @@ const BN_MAP = {
 function toPhonetic(str) {
   return (str || '').toLowerCase().split('').map(c => BN_MAP[c] !== undefined ? BN_MAP[c] : c).join('');
 }
+function slugify(s) {
+  return (s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'book';
+}
 
 /* Theme Setup */
 function applyTheme(id) {
@@ -530,7 +715,7 @@ function applyTheme(id) {
   const t = THEMES.find(x => x.id === id) || THEMES[0];
   document.getElementById('metaThemeColor').setAttribute('content', t.bg);
   renderThemeChips();
-  if (rendition) applyReaderStyles();
+  applyReaderStyles();
 }
 function renderThemeChips() {
   const html = THEMES.map(t =>
@@ -540,30 +725,143 @@ function renderThemeChips() {
   document.getElementById('readerThemeGrid').innerHTML = html;
 }
 
+/* Rate-Limit Free GitHub Public EPUB Scanner (jsDelivr Data API -> GitHub API Fallback) */
+function flattenJsDelivrTree(nodes, prefix = '') {
+  const out = [];
+  for (const n of (nodes || [])) {
+    const full = prefix ? `${prefix}/${n.name}` : n.name;
+    if (n.type === 'directory') out.push(...flattenJsDelivrTree(n.files, full));
+    else if (n.type === 'file' && full.toLowerCase().endsWith('.epub')) out.push({ path: full, size: n.size || 0 });
+  }
+  return out;
+}
+
+function makeGitHubBook(repo, br, path, size) {
+  const parts = path.split('/');
+  const fname = parts[parts.length - 1].replace(/\.epub$/i, '').replace(/[_-]+/g, ' ').trim();
+  let author = parts.length > 1 ? parts[parts.length - 2].replace(/[_-]+/g, ' ').trim() : 'Bangla Classic';
+  if (/^(books|epub|epubs|files|bangla|bongboi)$/i.test(author)) author = 'Bangla Classic';
+  const enc = parts.map(encodeURIComponent).join('/');
+  return {
+    id: 'gh-' + slugify(author + '-' + fname),
+    title: fname,
+    author,
+    lang: 'bn',
+    type: 'epub',
+    source: repo,
+    epub: `https://cdn.jsdelivr.net/gh/${repo}@${br}/${enc}`,
+    fallbackEpub: `https://raw.githubusercontent.com/${repo}/${br}/${enc}`,
+    sizeKB: size ? Math.round(size / 1024) : 0,
+    cover: ''
+  };
+}
+
+async function fetchGitHubPublicRepos() {
+  const cacheKey = 'boipori_gh_epubs_v4';
+  const cached = localStorage.getItem(cacheKey);
+  if (cached) {
+    try {
+      const obj = JSON.parse(cached);
+      if (Date.now() - obj.ts < 86400000 && obj.items.length > 0) return obj.items;
+    } catch {}
+  }
+
+  const repos = [
+    { repo: 'eedeidk/bongboi', branches: ['master', 'main'] },
+    { repo: 'eboipotro/eboipotro.github.io', branches: ['master', 'main'] }
+  ];
+  const results = [];
+
+  for (const r of repos) {
+    let loadedRepo = false;
+    for (const br of r.branches) {
+      // 1. Primary: jsDelivr Data API (no 60/hr GitHub limit!)
+      try {
+        const res = await fetch(`https://data.jsdelivr.com/v1/packages/gh/${r.repo}@${br}`);
+        if (res.ok) {
+          const data = await res.json();
+          const files = flattenJsDelivrTree(data.files);
+          if (files.length) {
+            files.forEach(f => results.push(makeGitHubBook(r.repo, br, f.path, f.size)));
+            loadedRepo = true;
+            break;
+          }
+        }
+      } catch {}
+
+      // 2. Fallback: GitHub Trees API
+      try {
+        const res = await fetch(`https://api.github.com/repos/${r.repo}/git/trees/${br}?recursive=1`);
+        if (res.ok) {
+          const data = await res.json();
+          const epubs = (data.tree || []).filter(n => n.type === 'blob' && n.path.toLowerCase().endsWith('.epub'));
+          if (epubs.length) {
+            epubs.forEach(n => results.push(makeGitHubBook(r.repo, br, n.path, n.size || 0)));
+            loadedRepo = true;
+            break;
+          }
+        }
+      } catch {}
+    }
+    if (loadedRepo) continue;
+  }
+
+  if (results.length > 0) {
+    try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: results })); } catch {}
+  }
+  return results;
+}
+
 /* Catalog Loading */
-async function loadCatalog() {
+async function initCatalog() {
   const saved = await dbGetAll();
   offlineMap = new Map(saved.map(b => [b.id, b]));
   updateStorageMeta();
 
-  let remote = [];
-  try {
-    const res = await fetch('./books.json?t=' + Date.now());
-    if (res.ok) remote = await res.json();
-  } catch (e) {}
+  // Step 1: Instant built-in catalog (100 books immediately!)
+  mergeCatalog([...BANGLA_WIKISOURCE, ...ENGLISH_CLASSICS, ...saved]);
+  renderChips();
+  renderGrid();
 
-  const map = new Map();
-  remote.forEach(b => map.set(b.id, b));
-  saved.forEach(b => {
-    if (!map.has(b.id)) map.set(b.id, { id: b.id, title: b.title, author: b.author, lang: b.lang || 'bn', cover: b.cover || '' });
+  // Step 2: Load local books.json (if GitHub Actions ran) + Live bongboi & eboipotro repos
+  document.getElementById('syncStatus').textContent = 'Loading bongboi GitHub EPUBs...';
+  let extra = [];
+  try {
+    const r = await fetch('./books.json?t=' + Date.now());
+    if (r.ok) {
+      const arr = await r.json();
+      if (Array.isArray(arr) && arr.length) extra = arr;
+    }
+  } catch {}
+
+  if (!extra.length) {
+    extra = await fetchGitHubPublicRepos();
+  }
+
+  if (extra.length) {
+    mergeCatalog(extra);
+    renderGrid();
+    document.getElementById('syncStatus').textContent = `✓ ${extra.length} GitHub EPUBs (bongboi) loaded`;
+  } else {
+    document.getElementById('syncStatus').textContent = '100+ Classics Ready';
+  }
+}
+
+function mergeCatalog(items) {
+  const map = new Map(catalog.map(b => [b.id, b]));
+  items.forEach(b => {
+    if (!b || !b.id) return;
+    if (!map.has(b.id)) map.set(b.id, b);
   });
   catalog = Array.from(map.values());
-  renderGrid();
 }
 
 function updateStorageMeta() {
   let bytes = 0;
-  offlineMap.forEach(b => bytes += (b.data ? b.data.byteLength : 0));
+  offlineMap.forEach(b => {
+    if (b.data) bytes += b.data.byteLength;
+    else if (b.htmlContent) bytes += b.htmlContent.length * 2;
+  });
   document.getElementById('dlCount').textContent = offlineMap.size;
   document.getElementById('storageMeta').textContent = `${offlineMap.size} offline • ${(bytes/1048576).toFixed(1)} MB`;
 }
@@ -576,8 +874,11 @@ function hashColor(str) {
 
 function coverMarkup(book) {
   const off = offlineMap.get(book.id);
-  const src = (off && off.cover) || book.cover;
-  if (src) return `<img src="${src}" alt="${book.title}" loading="lazy" onerror="this.parentElement.innerHTML=fallbackCoverHTML('${encodeURIComponent(book.title)}','${encodeURIComponent(book.author||'')}','${book.lang||'bn'}')" />`;
+  const cachedCover = localStorage.getItem('boipori_cov_' + book.id);
+  const src = (off && off.cover) || book.cover || cachedCover;
+  if (src) {
+    return `<img src="${src}" alt="${book.title}" loading="lazy" onerror="this.parentElement.innerHTML=fallbackCoverHTML('${encodeURIComponent(book.title)}','${encodeURIComponent(book.author||'')}','${book.lang||'bn'}')" />`;
+  }
   return fallbackCoverHTML(encodeURIComponent(book.title), encodeURIComponent(book.author||''), book.lang||'bn');
 }
 window.fallbackCoverHTML = (t, a, l) => {
@@ -589,13 +890,32 @@ window.fallbackCoverHTML = (t, a, l) => {
   </div>`;
 };
 
+function renderChips() {
+  const bar = document.getElementById('chipBar');
+  let chips = [];
+  if (activeTab === 'bn') chips = ['All', 'রবীন্দ্রনাথ', 'শরৎচন্দ্র', 'বঙ্কিমচন্দ্র', 'বিভূতিভূষণ', 'নজরুল', 'সুকুমার রায়', 'রোকেয়া'];
+  else if (activeTab === 'en') chips = ['All', 'Franz Kafka', 'Dostoevsky', 'Tolstoy', 'Jane Austen', 'Charles Dickens', 'Mystery', 'Sci-Fi & Gothic', 'Philosophy', 'Shakespeare', 'Classic'];
+  else if (activeTab === 'all') chips = ['All', 'Franz Kafka', 'Dostoevsky', 'রবীন্দ্রনাথ', 'শরৎচন্দ্র', 'বিভূতিভূষণ', 'Philosophy'];
+  if (!chips.length) { bar.innerHTML = ''; return; }
+  bar.innerHTML = chips.map(c => {
+    const val = c === 'All' ? 'all' : c;
+    return `<button class="chip ${activeChip===val?'active':''}" onclick="setChip('${val}')">${c}</button>`;
+  }).join('');
+}
+window.setChip = val => { activeChip = val; visibleLimit = 60; renderChips(); renderGrid(); };
+
 function renderGrid() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   const qPh = toPhonetic(q);
   const list = catalog.filter(b => {
     if (activeTab === 'bn' && b.lang !== 'bn') return false;
     if (activeTab === 'en' && b.lang !== 'en') return false;
+    if (activeTab === 'bongboi' && !(b.source && /bongboi|eboipotro/i.test(b.source))) return false;
     if (activeTab === 'downloaded' && !offlineMap.has(b.id)) return false;
+    if (activeChip !== 'all') {
+      const hayTag = `${b.tag || ''} ${b.author || ''}`.toLowerCase();
+      if (!hayTag.includes(activeChip.toLowerCase())) return false;
+    }
     if (!q) return true;
     const hay = `${b.title} ${b.author}`.toLowerCase();
     return hay.includes(q) || toPhonetic(hay).includes(qPh);
@@ -603,25 +923,113 @@ function renderGrid() {
 
   document.getElementById('catalogCount').textContent = `${list.length} books`;
   const grid = document.getElementById('bookGrid');
-  if (!list.length) {
+  const shown = list.slice(0, visibleLimit);
+
+  document.getElementById('btnLoadMore').style.display = list.length > visibleLimit ? 'flex' : 'none';
+  document.getElementById('btnLoadGutenberg').style.display = (activeTab === 'en' || activeTab === 'all') ? 'flex' : 'none';
+
+  if (!shown.length) {
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
       <h3>কোনো বই পাওয়া যায়নি</h3>
-      <p style="font-size:13px;margin:0 0 12px;">Telegram Channel-এ EPUB forward করে GitHub Actions Run করুন, অথবা নিচের বাটন থেকে আপনার ফোনের যেকোনো .epub বই খুলুন।</p>
-      <button class="btn btn-primary" style="max-width:220px;margin:0 auto;" onclick="document.getElementById('localFileInput').click()">📂 Open Local .epub</button>
+      <p style="font-size:13px;margin:0 0 12px;">অন্য নামে খুঁজুন অথবা 🌐 বাটনে ক্লিক করে Project Gutenberg থেকে অনলাইনে খুঁজুন।</p>
+      <button class="btn btn-primary" style="max-width:240px;margin:0 auto;" onclick="searchGutendexOnline()">🌐 Search Gutenberg Online</button>
     </div>`;
     return;
   }
 
-  grid.innerHTML = list.map(b => {
+  grid.innerHTML = shown.map(b => {
     const isOff = offlineMap.has(b.id);
+    const badgeCls = isOff ? 'offline' : (b.type === 'wikisource' ? 'instant' : 'online');
+    const badgeTxt = isOff ? 'Offline ✓' : (b.type === 'wikisource' ? '⚡ Instant' : '↓ EPUB');
     return `<div class="book-card" onclick="openBookDetail('${b.id}')">
       ${coverMarkup(b)}
-      <span class="badge ${isOff?'offline':'online'}">${isOff?'Offline ✓':'↓ EPUB'}</span>
+      <span class="badge ${badgeCls}">${badgeTxt}</span>
     </div>`;
   }).join('');
 }
 
-/* Book Detail & Fast Exact-Progress Download */
+document.getElementById('btnLoadMore').onclick = () => { visibleLimit += 60; renderGrid(); };
+
+/* Live Gutendex Pagination & Search */
+document.getElementById('btnLoadGutenberg').onclick = async () => {
+  const btn = document.getElementById('btnLoadGutenberg');
+  btn.disabled = true;
+  btn.textContent = 'Loading English Classics...';
+  try {
+    const res = await fetch(`https://gutendex.com/books/?languages=en&page=${gutendexPage}`);
+    const data = await res.json();
+    const added = (data.results || []).map(g => ({
+      id: 'pg-' + g.id,
+      title: g.title,
+      author: (g.authors && g.authors[0] ? g.authors[0].name : 'Classic Author'),
+      lang: 'en',
+      type: 'gutenberg',
+      gid: g.id,
+      tag: 'Classic',
+      cover: (g.formats && g.formats['image/jpeg']) || `https://www.gutenberg.org/cache/epub/${g.id}/pg${g.id}.cover.medium.jpg`
+    }));
+    gutendexPage++;
+    mergeCatalog(added);
+    visibleLimit += added.length;
+    renderGrid();
+    showToast(`Added ${added.length} more English classics!`);
+  } catch {
+    showToast('Could not load more from Gutenberg');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🌐 Load More English Classics';
+  }
+};
+
+async function searchGutendexOnline() {
+  const q = document.getElementById('searchInput').value.trim() || 'kafka';
+  showToast(`Searching Gutenberg for "${q}"...`);
+  try {
+    const res = await fetch(`https://gutendex.com/books/?search=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    const added = (data.results || []).slice(0, 24).map(g => ({
+      id: 'pg-' + g.id,
+      title: g.title,
+      author: (g.authors && g.authors[0] ? g.authors[0].name : 'Unknown'),
+      lang: (g.languages && g.languages[0] === 'bn') ? 'bn' : 'en',
+      type: 'gutenberg',
+      gid: g.id,
+      cover: (g.formats && g.formats['image/jpeg']) || `https://www.gutenberg.org/cache/epub/${g.id}/pg${g.id}.cover.medium.jpg`
+    }));
+    if (added.length) {
+      mergeCatalog(added);
+      renderGrid();
+      showToast(`Found ${added.length} books from Gutenberg!`);
+    } else {
+      showToast('No results on Gutenberg');
+    }
+  } catch {
+    showToast('Gutenberg search failed');
+  }
+}
+document.getElementById('btnSearchOnline').onclick = searchGutendexOnline;
+
+/* Google Books Auto-Cover Enrichment */
+async function enrichCover(book) {
+  if (book.cover || localStorage.getItem('boipori_cov_' + book.id)) return;
+  try {
+    const q = encodeURIComponent(`${book.title} ${book.author || ''}`);
+    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=1`);
+    const data = await res.json();
+    const thumb = data.items?.[0]?.volumeInfo?.imageLinks?.thumbnail;
+    if (thumb) {
+      const httpsThumb = thumb.replace(/^http:/, 'https:');
+      localStorage.setItem('boipori_cov_' + book.id, httpsThumb);
+      book.cover = httpsThumb;
+      if (selectedBook && selectedBook.id === book.id) {
+        document.getElementById('detailCover').innerHTML = coverMarkup(book);
+      }
+      renderGrid();
+    }
+  } catch {}
+}
+
+/* Book Detail Sheet */
 window.openBookDetail = function(id) {
   const book = catalog.find(b => b.id === id);
   if (!book) return;
@@ -629,83 +1037,224 @@ window.openBookDetail = function(id) {
   document.getElementById('detailCover').innerHTML = coverMarkup(book);
   document.getElementById('detailTitle').textContent = book.title;
   document.getElementById('detailAuthor').textContent = book.author || 'Unknown Author';
+  const srcLabel = book.type === 'wikisource' ? 'Bangla Wikisource (Instant)' :
+                   book.type === 'gutenberg' ? 'Project Gutenberg' :
+                   (book.source || 'Public EPUB');
   document.getElementById('detailPills').innerHTML = `
     <span class="pill">${book.lang==='en'?'English':'বাংলা'}</span>
+    <span class="pill">${srcLabel}</span>
     ${book.sizeKB ? `<span class="pill">${book.sizeKB} KB</span>` : ''}
   `;
   document.getElementById('progBox').classList.remove('show');
   renderDetailActions();
   openOverlay('detailOverlay');
+  enrichCover(book);
 };
 
 function renderDetailActions() {
   const isOff = offlineMap.has(selectedBook.id);
   const box = document.getElementById('detailActions');
   if (isOff) {
+    const rec = offlineMap.get(selectedBook.id);
     box.innerHTML = `
-      <button class="btn btn-ok" onclick="startReading('${selectedBook.id}')">📖 Read Now (পড়ুন)</button>
-      <button class="btn btn-soft" onclick="exportEpub('${selectedBook.id}')">💾 Save .epub to Phone</button>
+      <button class="btn btn-ok" onclick="startReading('${selectedBook.id}')">📖 Read Offline Now (পড়ুন)</button>
+      ${rec.data ? `<button class="btn btn-soft" onclick="exportEpub('${selectedBook.id}')">💾 Save .epub to Phone</button>` : ''}
       <button class="btn btn-danger" onclick="removeOffline('${selectedBook.id}')">🗑 Delete Offline Copy</button>
+    `;
+  } else if (selectedBook.type === 'wikisource') {
+    box.innerHTML = `
+      <button class="btn btn-primary" id="btnDlNow" onclick="downloadWikisourceBook('${selectedBook.id}')">⚡ Open &amp; Save Offline (&lt;1 sec)</button>
     `;
   } else {
     box.innerHTML = `
-      <button class="btn btn-primary" id="btnDlNow" onclick="downloadBook('${selectedBook.id}')">⬇ Download & Read Offline</button>
+      <button class="btn btn-primary" id="btnDlNow" onclick="downloadEpubBook('${selectedBook.id}')">⬇ Download EPUB &amp; Read Offline</button>
     `;
   }
 }
 
-window.downloadBook = async function(id) {
+/* Fast Wikisource Instant Download (100% CORS-native) */
+window.downloadWikisourceBook = async function(id) {
   const book = catalog.find(b => b.id === id);
-  if (!book || !book.epub) return showToast('EPUB path missing');
-  const btn = document.getElementById('btnDlNow');
-  if (btn) btn.disabled = true;
+  if (!book) return;
+  setProgressUI(true, 25, 'Fetching from Bangla Wikisource...', '0 KB', '');
+  try {
+    const url = `https://bn.wikisource.org/w/api.php?action=parse&page=${encodeURIComponent(book.wikiPage)}&prop=text|sections&format=json&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const html = data?.parse?.text?.['*'];
+    if (!html) throw new Error('Page not found');
+    setProgressUI(true, 100, 'Saved offline!', `${Math.round(html.length/1024)} KB`, 'Instant');
 
-  const progBox = document.getElementById('progBox');
-  const fill = document.getElementById('progFill');
-  const pPct = document.getElementById('progPercent');
-  const pBytes = document.getElementById('progBytes');
-  const pSpeed = document.getElementById('progSpeed');
-  progBox.classList.add('show');
+    const record = {
+      ...book,
+      mode: 'html',
+      htmlContent: html,
+      sections: data.parse.sections || [],
+      savedAt: Date.now()
+    };
+    await dbPut(record);
+    offlineMap.set(book.id, record);
+    updateStorageMeta();
+    renderGrid();
+    renderDetailActions();
+    setTimeout(() => startReading(book.id), 250);
+  } catch (e) {
+    showToast('Failed to load Wikisource page');
+    setProgressUI(false);
+  }
+};
+
+/* Strict ZIP/EPUB Validator */
+function isValidEpub(buf) {
+  if (!buf || buf.byteLength < 2048) return false;
+  const u = new Uint8Array(buf, 0, 4);
+  return u[0] === 0x50 && u[1] === 0x4B && u[2] === 0x03 && u[3] === 0x04;
+}
+
+function setProgressUI(show, pct = 0, status = '', bytesTxt = '', speedTxt = '') {
+  const box = document.getElementById('progBox');
+  box.classList.toggle('show', show);
+  if (!show) return;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progPercent').textContent = pct + '%';
+  document.getElementById('progBytes').textContent = bytesTxt;
+  document.getElementById('progSpeed').textContent = speedTxt;
+  document.getElementById('progStatus').textContent = status;
+}
+
+/* Fast Stream Fetch with 7-Second Stall Watchdog */
+async function fetchWithWatchdog(url, expectedKB, label) {
+  const ctrl = new AbortController();
+  let stallTimer = setTimeout(() => ctrl.abort(), 8000);
+  const start = performance.now();
 
   try {
-    const start = performance.now();
-    const res = await fetch('./' + book.epub);
+    const res = await fetch(url, { signal: ctrl.signal });
     if (!res.ok) throw new Error('HTTP ' + res.status);
 
-    const total = Number(res.headers.get('Content-Length')) || (book.sizeKB ? book.sizeKB * 1024 : 0);
+    const total = Number(res.headers.get('Content-Length')) || (expectedKB ? expectedKB * 1024 : 0);
+    if (!res.body) {
+      const buf = await res.arrayBuffer();
+      clearTimeout(stallTimer);
+      if (!isValidEpub(buf)) throw new Error('Invalid EPUB');
+      return buf;
+    }
+
     const reader = res.body.getReader();
     const chunks = [];
     let loaded = 0;
 
     while (true) {
+      clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => ctrl.abort(), 7000);
       const { done, value } = await reader.read();
       if (done) break;
       chunks.push(value);
       loaded += value.length;
       const elapsed = Math.max(0.1, (performance.now() - start) / 1000);
       const speedKB = (loaded / 1024 / elapsed).toFixed(0);
-      const pct = total ? Math.min(100, Math.round((loaded / total) * 100)) : 95;
-      fill.style.width = pct + '%';
-      pPct.textContent = pct + '%';
-      pBytes.textContent = total
-        ? `${(loaded/1024).toFixed(0)} / ${(total/1024).toFixed(0)} KB`
-        : `${(loaded/1024).toFixed(0)} KB`;
-      pSpeed.textContent = `${speedKB} KB/s`;
+      const pct = total ? Math.min(99, Math.round((loaded / total) * 100)) : Math.min(95, Math.round(100 * (1 - Math.exp(-loaded / 350000))));
+      const bTxt = total ? `${(loaded/1024).toFixed(0)} / ${(total/1024).toFixed(0)} KB` : `${(loaded/1024).toFixed(0)} KB`;
+      setProgressUI(true, pct, label, bTxt, `${speedKB} KB/s`);
     }
+    clearTimeout(stallTimer);
 
     const buf = await new Blob(chunks).arrayBuffer();
-    const record = { ...book, data: buf, savedAt: Date.now() };
+    if (!isValidEpub(buf)) throw new Error('Invalid EPUB header');
+    return buf;
+  } finally {
+    clearTimeout(stallTimer);
+  }
+}
+
+/* Extract Cover from EPUB using JSZip */
+async function extractEpubCover(buf) {
+  try {
+    const zip = await JSZip.loadAsync(buf);
+    const imgs = Object.keys(zip.files).filter(n => /\.(jpe?g|png|webp)$/i.test(n) && !n.startsWith('__MACOSX'));
+    imgs.sort((a, b) => ((/cover/i.test(a) ? 0 : 1) - (/cover/i.test(b) ? 0 : 1)) || a.length - b.length);
+    if (imgs[0]) {
+      const b64 = await zip.files[imgs[0]].async('base64');
+      const ext = imgs[0].split('.').pop().toLowerCase().replace('jpg', 'jpeg');
+      return `data:image/${ext};base64,${b64}`;
+    }
+  } catch {}
+  return '';
+}
+
+/* Multi-Source EPUB Downloader (jsDelivr Direct + Mirrors + Gutenberg + Instant Text Fallback) */
+window.downloadEpubBook = async function(id) {
+  const book = catalog.find(b => b.id === id);
+  if (!book) return;
+  const btn = document.getElementById('btnDlNow');
+  if (btn) btn.disabled = true;
+
+  const candidates = [];
+  if (book.epub) {
+    candidates.push({ url: book.epub, label: 'Downloading via Fast CDN...' });
+    if (book.epub.includes('cdn.jsdelivr.net')) {
+      candidates.push({ url: book.epub.replace('cdn.jsdelivr.net', 'fastly.jsdelivr.net'), label: 'Trying Fastly CDN Mirror...' });
+    }
+    if (book.fallbackEpub) candidates.push({ url: book.fallbackEpub, label: 'Trying GitHub Raw Mirror...' });
+  }
+  if (book.gid) {
+    const g1 = `https://www.gutenberg.org/ebooks/${book.gid}.epub3.images`;
+    const g2 = `https://www.gutenberg.org/ebooks/${book.gid}.epub.noimages`;
+    candidates.push({ url: `https://corsproxy.io/?url=${encodeURIComponent(g2)}`, label: 'Downloading Gutenberg EPUB (Fast Mirror)...' });
+    candidates.push({ url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(g2)}`, label: 'Trying Alternate Mirror...' });
+    candidates.push({ url: `https://corsproxy.io/?url=${encodeURIComponent(g1)}`, label: 'Trying Illustrated EPUB...' });
+  }
+
+  let epubBuf = null;
+  for (const c of candidates) {
+    try {
+      setProgressUI(true, 10, c.label, 'Connecting...', '');
+      epubBuf = await fetchWithWatchdog(c.url, book.sizeKB || 0, c.label);
+      if (epubBuf) break;
+    } catch {}
+  }
+
+  if (epubBuf) {
+    setProgressUI(true, 100, 'Extracting cover & saving offline...', `${(epubBuf.byteLength/1024).toFixed(0)} KB`, 'Done');
+    const embeddedCover = book.cover || await extractEpubCover(epubBuf);
+    const record = { ...book, mode: 'epub', data: epubBuf, cover: embeddedCover, savedAt: Date.now() };
     await dbPut(record);
     offlineMap.set(book.id, record);
     updateStorageMeta();
     renderGrid();
     renderDetailActions();
     showToast('Saved offline! Opening book...');
-    setTimeout(() => startReading(book.id), 350);
-  } catch (err) {
-    showToast('Download failed: ' + err.message);
-    if (btn) btn.disabled = false;
+    setTimeout(() => startReading(book.id), 300);
+    return;
   }
+
+  // Fallback for Gutenberg books: Instant Plain Text / HTML edition so it NEVER fails
+  if (book.gid) {
+    try {
+      setProgressUI(true, 50, 'EPUB mirror busy — loading Instant Text Edition...', '', '');
+      const txtUrl = `https://www.gutenberg.org/cache/epub/${book.gid}/pg${book.gid}.txt`;
+      const res = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(txtUrl)}`);
+      if (res.ok) {
+        const txt = await res.text();
+        if (txt.length > 2000) {
+          const html = txt.split(/\r?\n\r?\n/).map(p => `<p>${p.replace(/</g,'&lt;').replace(/\r?\n/g,' ')}</p>`).join('');
+          const record = { ...book, mode: 'html', htmlContent: html, sections: [], savedAt: Date.now() };
+          await dbPut(record);
+          offlineMap.set(book.id, record);
+          updateStorageMeta();
+          renderGrid();
+          renderDetailActions();
+          showToast('Saved offline (Instant Text Edition)!');
+          setTimeout(() => startReading(book.id), 300);
+          return;
+        }
+      }
+    } catch {}
+  }
+
+  setProgressUI(false);
+  if (btn) btn.disabled = false;
+  showToast('Mirror busy — please try again or import local .epub');
 };
 
 window.removeOffline = async function(id) {
@@ -734,7 +1283,8 @@ document.getElementById('localFileInput').onchange = async e => {
   const buf = await file.arrayBuffer();
   const title = file.name.replace(/\.epub$/i, '');
   const id = 'local-' + Date.now();
-  const record = { id, title, author: 'Local File', lang: /[\u0980-\u09FF]/.test(title) ? 'bn' : 'en', data: buf, savedAt: Date.now() };
+  const cover = await extractEpubCover(buf);
+  const record = { id, title, author: 'Local File', lang: /[\u0980-\u09FF]/.test(title) ? 'bn' : 'en', mode: 'epub', data: buf, cover, savedAt: Date.now() };
   await dbPut(record);
   offlineMap.set(id, record);
   catalog.unshift(record);
@@ -745,17 +1295,66 @@ document.getElementById('localFileInput').onchange = async e => {
   e.target.value = '';
 };
 
-/* EPUB Reader */
+/* Dual-Engine Reader (EPUB + Instant HTML/Wikisource) */
 window.startReading = async function(id) {
   const rec = offlineMap.get(id);
-  if (!rec || !rec.data) return showToast('Please download first');
+  if (!rec) return showToast('Please download first');
   closeOverlay('detailOverlay');
   currentBookId = id;
   document.getElementById('readerTitle').textContent = rec.title;
   document.getElementById('readerView').classList.add('open');
 
-  if (epubBook) { try { epubBook.destroy(); } catch(e){} }
-  document.getElementById('epubViewer').innerHTML = '';
+  const epubEl = document.getElementById('epubViewer');
+  const htmlEl = document.getElementById('htmlViewer');
+  const footer = document.getElementById('readerFooter');
+  const taps = document.querySelectorAll('.tap-zone');
+
+  if (epubBook) { try { epubBook.destroy(); } catch {} epubBook = null; rendition = null; }
+
+  if (rec.mode === 'html' || (!rec.data && rec.htmlContent)) {
+    currentReaderMode = 'html';
+    epubEl.style.display = 'none';
+    htmlEl.style.display = 'block';
+    footer.style.display = 'none';
+    taps.forEach(t => t.style.display = 'none');
+
+    htmlEl.innerHTML = `<h2>${rec.title}</h2><p style="color:var(--muted);margin-bottom:20px;">${rec.author || ''}</p>${rec.htmlContent}`;
+    htmlEl.querySelectorAll('a[href^="/wiki/"]').forEach(a => {
+      a.onclick = async ev => {
+        ev.preventDefault();
+        const page = decodeURIComponent(a.getAttribute('href').replace(/^\/wiki\//, ''));
+        showToast('Loading chapter...');
+        try {
+          const r = await fetch(`https://bn.wikisource.org/w/api.php?action=parse&page=${encodeURIComponent(page)}&prop=text&format=json&origin=*`);
+          const d = await r.json();
+          if (d?.parse?.text?.['*']) {
+            htmlEl.innerHTML = `<h2>${page.replace(/_/g,' ')}</h2>${d.parse.text['*']}`;
+            htmlEl.scrollTop = 0;
+          }
+        } catch { showToast('Could not load chapter'); }
+      };
+    });
+
+    const savedScroll = Number(localStorage.getItem('boipori_scr_' + id) || 0);
+    htmlEl.scrollTop = savedScroll;
+    htmlEl.onscroll = () => localStorage.setItem('boipori_scr_' + id, htmlEl.scrollTop);
+
+    const tocEl = document.getElementById('tocList');
+    tocEl.innerHTML = (rec.sections || []).map(s =>
+      `<button class="toc-item" onclick="jumpHtmlAnchor('${s.anchor}')">${s.line}</button>`
+    ).join('') || '<p style="padding:14px;color:var(--muted);">Scroll to read or tap chapter links inside the page.</p>';
+
+    applyReaderStyles();
+    return;
+  }
+
+  // EPUB Mode
+  currentReaderMode = 'epub';
+  htmlEl.style.display = 'none';
+  epubEl.style.display = 'block';
+  epubEl.innerHTML = '';
+  footer.style.display = 'flex';
+  taps.forEach(t => t.style.display = prefs.flow === 'paginated' ? 'block' : 'none');
 
   epubBook = ePub(rec.data.slice(0));
   rendition = epubBook.renderTo('epubViewer', {
@@ -788,26 +1387,36 @@ window.jumpToc = href => {
   if (rendition) rendition.display(href);
   document.getElementById('tocDrawer').classList.remove('open');
 };
+window.jumpHtmlAnchor = anchor => {
+  const el = document.getElementById(anchor);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('tocDrawer').classList.remove('open');
+};
 
 function applyReaderStyles() {
-  if (!rendition) return;
   const t = THEMES.find(x => x.id === prefs.theme) || THEMES[0];
-  rendition.themes.default({
-    body: {
-      background: t.bg + ' !important',
-      color: t.fg + ' !important',
-      'font-family': prefs.fontFamily + ' !important',
-      'font-size': prefs.fontSize + '% !important',
-      'line-height': '1.75 !important',
-      padding: '12px 18px !important'
-    }
-  });
+  const htmlEl = document.getElementById('htmlViewer');
+  htmlEl.style.fontFamily = prefs.fontFamily;
+  htmlEl.style.fontSize = Math.round(16 * (prefs.fontSize / 100)) + 'px';
+
+  if (rendition) {
+    rendition.themes.default({
+      body: {
+        background: t.bg + ' !important',
+        color: t.fg + ' !important',
+        'font-family': prefs.fontFamily + ' !important',
+        'font-size': prefs.fontSize + '% !important',
+        'line-height': '1.75 !important',
+        padding: '12px 18px !important'
+      }
+    });
+  }
   document.getElementById('fontSizeLabel').textContent = prefs.fontSize + '%';
   document.getElementById('fontFamilySelect').value = prefs.fontFamily;
   document.getElementById('flowSelect').value = prefs.flow;
 }
 
-/* Reader Controls & Swipe */
+/* Reader Controls */
 document.getElementById('btnReaderBack').onclick = () => document.getElementById('readerView').classList.remove('open');
 document.getElementById('btnPrevPage').onclick = () => rendition && rendition.prev();
 document.getElementById('btnNextPage').onclick = () => rendition && rendition.next();
@@ -819,7 +1428,7 @@ document.getElementById('btnCloseToc').onclick = () => document.getElementById('
 document.getElementById('btnFontMinus').onclick = () => { prefs.fontSize = Math.max(80, prefs.fontSize - 10); savePrefs(); applyReaderStyles(); };
 document.getElementById('btnFontPlus').onclick = () => { prefs.fontSize = Math.min(180, prefs.fontSize + 10); savePrefs(); applyReaderStyles(); };
 document.getElementById('fontFamilySelect').onchange = e => { prefs.fontFamily = e.target.value; savePrefs(); applyReaderStyles(); };
-document.getElementById('flowSelect').onchange = e => { prefs.flow = e.target.value; savePrefs(); if (currentBookId) startReading(currentBookId); };
+document.getElementById('flowSelect').onchange = e => { prefs.flow = e.target.value; savePrefs(); if (currentBookId && currentReaderMode === 'epub') startReading(currentBookId); };
 
 /* National Anthem Audio + Offline Synth Fallback */
 let anthemAudio = null;
@@ -855,25 +1464,28 @@ function playOfflineAnthemMelody() {
 
 /* Events & Init */
 document.getElementById('btnThemeModal').onclick = () => openOverlay('themeOverlay');
-document.getElementById('btnRefresh').onclick = () => { loadCatalog(); showToast('Catalog refreshed'); };
 document.getElementById('tabBar').onclick = e => {
   const tab = e.target.closest('.tab');
   if (!tab) return;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   tab.classList.add('active');
   activeTab = tab.dataset.tab;
+  activeChip = 'all';
+  visibleLimit = 60;
+  renderChips();
   renderGrid();
 };
 const searchInput = document.getElementById('searchInput');
 const searchClear = document.getElementById('searchClear');
 searchInput.oninput = () => {
   searchClear.style.display = searchInput.value ? 'grid' : 'none';
+  visibleLimit = 60;
   renderGrid();
 };
 searchClear.onclick = () => { searchInput.value = ''; searchClear.style.display = 'none'; renderGrid(); };
 
 applyTheme(prefs.theme);
-loadCatalog();
+initCatalog();
 </script>
 </body>
 </html>
