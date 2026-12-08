@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F4ECD8" id="metaThemeColor" />
+  <title>Boipori • বইপড়ি</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:wght@400;700&family=Noto+Serif+Bengali:wght@400;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+  <style>
+    :root {
+      --bg: #F4ECD8; --surface: #EFE4CA; --card: #FAF4E6;
+      --text: #3A2C1D; --muted: #7A6852; --border: #DFD1B2;
+      --accent: #8B4513; --accent-soft: rgba(139,69,19,0.12);
+      --ok: #1E7E45; --shadow: 0 6px 20px rgba(58,44,29,0.10);
+    }
+    [data-theme="light"] {
+      --bg: #FFFFFF; --surface: #F4F5F7; --card: #FFFFFF;
+      --text: #1A1A1A; --muted: #666A73; --border: #E4E6EB;
+      --accent: #2563EB; --accent-soft: rgba(37,99,235,0.10);
+      --ok: #16A34A; --shadow: 0 6px 20px rgba(0,0,0,0.07);
+    }
+    [data-theme="sage"] {
+      --bg: #E7EFE8; --surface: #DCE7DE; --card: #F1F6F2;
+      --text: #1E3325; --muted: #516B5A; --border: #C6D8CA;
+      --accent: #2D6A4F; --accent-soft: rgba(45,106,79,0.12);
+      --ok: #1B7A43; --shadow: 0 6px 20px rgba(30,51,37,0.09);
+    }
+    [data-theme="dark"] {
+      --bg: #121212; --surface: #1B1B1B; --card: #222222;
+      --text: #E2E2E2; --muted: #9A9A9A; --border: #2E2E2E;
+      --accent: #E09F5A; --accent-soft: rgba(224,159,90,0.15);
+      --ok: #34D399; --shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    [data-theme="navy"] {
+      --bg: #0F172A; --surface: #162038; --card: #1E293B;
+      --text: #E2E8F0; --muted: #94A3B8; --border: #334155;
+      --accent: #38BDF8; --accent-soft: rgba(56,189,248,0.14);
+      --ok: #4ADE80; --shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      min-height: 100vh; overscroll-behavior-y: contain;
+    }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 18px;
+      font-family: 'Tiro Bangla', serif;
+    }
+    .brand h1 { margin: 0; font-size: 19px; line-height: 1.1; font-weight: 700; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      height: 36px; padding: 0 10px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Search & Tabs */
+    .search-wrap { margin-top: 10px; position: relative; }
+    .search-wrap input {
+      width: 100%; height: 42px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); padding: 0 38px 0 14px;
+      font-size: 14px; font-family: inherit; outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-clear {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      width: 26px; height: 26px; border-radius: 50%; display: none;
+      place-items: center; background: var(--surface); color: var(--muted); font-size: 14px;
+    }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px 4px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Main Grid */
+    .container { padding: 10px 14px 90px; max-width: 980px; margin: 0 auto; }
+    .status-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); margin: 4px 0 12px;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+    }
+    @media (min-width: 600px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+    @media (min-width: 860px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+    .book-card {
+      position: relative; border-radius: 12px; overflow: hidden;
+      aspect-ratio: 2 / 3; background: var(--card); border: 1px solid var(--border);
+      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease;
+    }
+    .book-card:active { transform: scale(0.97); }
+    .book-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .typo-cover {
+      width: 100%; height: 100%; padding: 12px 10px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      color: #fff; text-align: left;
+    }
+    .typo-cover .tc-lang {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.5px; opacity: 0.85;
+      text-transform: uppercase;
+    }
+    .typo-cover .tc-title {
+      font-family: 'Tiro Bangla', 'Lora', serif; font-size: 14px; font-weight: 700;
+      line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .typo-cover .tc-author {
+      font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .badge {
+      position: absolute; top: 6px; right: 6px; padding: 3px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; backdrop-filter: blur(6px);
+    }
+    .badge.offline { background: rgba(22,163,74,0.92); color: #fff; }
+    .badge.online { background: rgba(0,0,0,0.58); color: #fff; }
+
+    .empty-state {
+      text-align: center; padding: 48px 20px; color: var(--muted);
+      background: var(--surface); border: 1px dashed var(--border); border-radius: 16px;
+    }
+    .empty-state h3 { margin: 0 0 8px; color: var(--text); }
+
+    /* Bottom Sheet / Modals */
+    .overlay {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.55);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 520px; background: var(--card); color: var(--text);
+      border-radius: 20px 20px 0 0; padding: 18px 18px 26px;
+      max-height: 88vh; overflow-y: auto; border-top: 1px solid var(--border);
+    }
+    .sheet-handle {
+      width: 40px; height: 4px; border-radius: 99px; background: var(--border);
+      margin: 0 auto 14px;
+    }
+    .sheet-head { display: flex; gap: 14px; align-items: flex-start; }
+    .sheet-cover {
+      width: 86px; aspect-ratio: 2/3; border-radius: 10px; overflow: hidden;
+      flex: 0 0 auto; border: 1px solid var(--border);
+    }
+    .sheet-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .sheet-info h2 { margin: 0 0 4px; font-size: 18px; line-height: 1.25; }
+    .sheet-info p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px;
+      font-weight: 600; background: var(--surface); border: 1px solid var(--border); margin-right: 6px;
+    }
+
+    /* Progress Bar */
+    .prog-box { margin: 14px 0; display: none; }
+    .prog-box.show { display: block; }
+    .prog-track { height: 8px; border-radius: 99px; background: var(--surface); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s linear; }
+    .prog-meta {
+      display: flex; justify-content: space-between; font-size: 12px;
+      color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums;
+    }
+
+    .btn-row { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .btn {
+      width: 100%; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-soft { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(220,38,38,0.12); color: #DC2626; }
+
+    /* Theme Pills */
+    .theme-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px; }
+    .theme-chip {
+      padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      border: 2px solid transparent; text-align: center;
+    }
+    .theme-chip.active { border-color: var(--accent); }
+
+    /* Reader View */
+    .reader {
+      position: fixed; inset: 0; z-index: 80; background: var(--bg); color: var(--text);
+      display: none; flex-direction: column;
+    }
+    .reader.open { display: flex; }
+    .reader-top, .reader-bottom {
+      background: var(--card); border-color: var(--border); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      z-index: 5; transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .reader-top { border-bottom: 1px solid var(--border); }
+    .reader-bottom { border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .reader-title {
+      flex: 1; font-size: 14px; font-weight: 700; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; text-align: center;
+    }
+    .reader-stage { flex: 1; position: relative; overflow: hidden; }
+    #epubViewer { width: 100%; height: 100%; }
+    .tap-zone { position: absolute; top: 0; bottom: 0; width: 22%; z-index: 3; }
+    .tap-left { left: 0; }
+    .tap-right { right: 0; }
+
+    /* TOC Drawer */
+    .drawer {
+      position: fixed; top: 0; bottom: 0; right: 0; width: min(84vw, 340px);
+      z-index: 95; background: var(--card); border-left: 1px solid var(--border);
+      transform: translateX(100%); transition: transform 0.22s ease;
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 14px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+    }
+    .drawer-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .toc-item {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 8px;
+      font-size: 13px; border-bottom: 1px solid var(--border);
+    }
+    .toc-item:active { background: var(--surface); }
+
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; gap: 10px; }
+    .ctrl-row label { font-size: 13px; font-weight: 600; }
+    select.ctrl-select {
+      height: 36px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); padding: 0 10px; font-family: inherit;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 120; background: #1E1E1E; color: #fff; padding: 10px 16px;
+      border-radius: 999px; font-size: 13px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-logo">ব</div>
+        <div>
+          <h1>Boipori • বইপড়ি</h1>
+          <small id="storageMeta">Offline Library Ready</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnAnthem" title="জাতীয় সংগীত">🇧🇩</button>
+        <button class="icon-btn" id="btnUpload" title="Open Local EPUB">📂</button>
+        <button class="icon-btn" id="btnThemeModal" title="Theme">🎨</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="বই বা লেখকের নাম খুঁজুন (Bangla / Banglish / English)..." />
+      <button class="search-clear" id="searchClear">✕</button>
+    </div>
+  </header>
+
+  <input type="file" id="localFileInput" accept=".epub" hidden />
+
+  <!-- Tabs -->
+  <nav class="tabs" id="tabBar">
+    <button class="tab active" data-tab="all">All Books</button>
+    <button class="tab" data-tab="bn">বাংলা (Bangla)</button>
+    <button class="tab" data-tab="en">English</button>
+    <button class="tab" data-tab="downloaded">Downloaded (<span id="dlCount">0</span>)</button>
+  </nav>
+
+  <!-- Main Catalog -->
+  <main class="container">
+    <div class="status-bar">
+      <span id="catalogCount">Loading books...</span>
+      <button id="btnRefresh" style="color:var(--accent);font-weight:600;font-size:12px;">↻ Refresh</button>
+    </div>
+    <div class="grid" id="bookGrid"></div>
+  </main>
+
+  <!-- Book Detail Bottom Sheet -->
+  <div class="overlay" id="detailOverlay">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-cover" id="detailCover"></div>
+        <div class="sheet-info">
+          <h2 id="detailTitle"></h2>
+          <p id="detailAuthor"></p>
+          <div id="detailPills"></div>
+        </div>
+      </div>
+
+      <div class="prog-box" id="progBox">
+        <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+        <div class="prog-meta">
+          <span id="progPercent">0%</span>
+          <span id="progBytes">0 KB</span>
+          <span id="progSpeed">0 KB/s</span>
+        </div>
+      </div>
+
+      <div class="btn-row" id="detailActions"></div>
+    </div>
+  </div>
+
+  <!-- Theme Modal -->
+  <div class="overlay" id="themeOverlay">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="margin:0 0 8px;">Appearance & Theme</h3>
+      <div class="theme-grid" id="themeGrid"></div>
+      <button class="btn btn-soft" onclick="closeOverlay('themeOverlay')">Close</button>
+    </div>
+  </div>
+
+  <!-- National Anthem Modal -->
+  <div class="overlay" id="anthemOverlay">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="margin:0 0 6px;">🇧🇩 জাতীয় সংগীত — আমার সোনার বাংলা</h3>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">রবীন্দ্রনাথ ঠাকুর • Official Audio + Offline Melody Fallback</p>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn btn-ok" id="btnPlayAnthem">▶ Play National Anthem</button>
+        <button class="btn btn-soft" id="btnStopAnthem">⏹ Stop</button>
+      </div>
+      <div style="margin-top:14px;padding:12px;border-radius:12px;background:var(--surface);font-family:'Tiro Bangla',serif;font-size:14px;line-height:1.8;max-height:220px;overflow-y:auto;">
+        আমার সোনার বাংলা, আমি তোমায় ভালোবাসি।<br/>
+        চিরদিন তোমার আকাশ, তোমার বাতাস, আমার প্রাণে বাজায় বাঁশি॥<br/>
+        ও মা, ফাগুনে তোর আমের বনে ঘ্রাণে পাগল করে,<br/>
+        মরি হায়, হায় রে—<br/>
+        ও মা, অঘ্রাণে তোর ভরা ক্ষেতে আমি কী দেখেছি মধুর হাসি॥<br/>
+        কী শোভা, কী ছায়া গো, কী স্নেহ, কী মায়া গো—<br/>
+        কী আঁচল বিছায়েছ বটের মূলে, নদীর কূলে কূলে।<br/>
+        মা, তোর মুখের বাণী আমার কানে লাগে সুধার মতো,<br/>
+        মরি হায়, হায় রে—<br/>
+        মা, তোর বদনখানি মলিন হলে, ও মা, আমি নয়নজলে ভাসি॥
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen EPUB Reader -->
+  <section class="reader" id="readerView">
+    <div class="reader-top">
+      <button class="icon-btn" id="btnReaderBack">←</button>
+      <div class="reader-title" id="readerTitle">Reading</div>
+      <button class="icon-btn" id="btnReaderSettings">Aa</button>
+      <button class="icon-btn" id="btnReaderToc">☰</button>
+    </div>
+
+    <div class="reader-stage">
+      <div class="tap-zone tap-left" id="tapPrev"></div>
+      <div id="epubViewer"></div>
+      <div class="tap-zone tap-right" id="tapNext"></div>
+    </div>
+
+    <div class="reader-bottom">
+      <button class="icon-btn" id="btnPrevPage">‹ Prev</button>
+      <span id="readerProgress">0%</span>
+      <button class="icon-btn" id="btnNextPage">Next ›</button>
+    </div>
+  </section>
+
+  <!-- Reader Settings Modal -->
+  <div class="overlay" id="readerSettingsOverlay" style="z-index:100;">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="margin:0 0 10px;">Reader Settings</h3>
+      <div class="theme-grid" id="readerThemeGrid"></div>
+      <div class="ctrl-row">
+        <label>Font Size (<span id="fontSizeLabel">105%</span>)</label>
+        <div style="display:flex;gap:8px;">
+          <button class="icon-btn" id="btnFontMinus">A-</button>
+          <button class="icon-btn" id="btnFontPlus">A+</button>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <label>Font Family</label>
+        <select class="ctrl-select" id="fontFamilySelect">
+          <option value="'Tiro Bangla', serif">Tiro Bangla</option>
+          <option value="'Noto Serif Bengali', serif">Noto Serif Bengali</option>
+          <option value="'Hind Siliguri', sans-serif">Hind Siliguri</option>
+          <option value="'Lora', serif">Lora (English)</option>
+          <option value="'Merriweather', serif">Merriweather</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <label>Reading Mode</label>
+        <select class="ctrl-select" id="flowSelect">
+          <option value="paginated">Real Book (Swipe Pages)</option>
+          <option value="scrolled-doc">Vertical Scroll</option>
+        </select>
+      </div>
+      <button class="btn btn-soft" onclick="closeOverlay('readerSettingsOverlay')" style="margin-top:10px;">Done</button>
+    </div>
+  </div>
+
+  <!-- TOC Drawer -->
+  <aside class="drawer" id="tocDrawer">
+    <div class="drawer-head">
+      <span>Contents (সূচিপত্র)</span>
+      <button class="icon-btn" id="btnCloseToc">✕</button>
+    </div>
+    <div class="drawer-list" id="tocList"></div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const THEMES = [
+  { id: 'paper', name: 'Paper', bg: '#F4ECD8', fg: '#3A2C1D' },
+  { id: 'light', name: 'Light', bg: '#FFFFFF', fg: '#1A1A1A' },
+  { id: 'sage',  name: 'Sage',  bg: '#E7EFE8', fg: '#1E3325' },
+  { id: 'dark',  name: 'OLED',  bg: '#121212', fg: '#E2E2E2' },
+  { id: 'navy',  name: 'Navy',  bg: '#0F172A', fg: '#E2E8F0' }
+];
+const COVER_PALETTES = [
+  'linear-gradient(135deg,#6B2D2C,#3D1615)',
+  'linear-gradient(135deg,#1E4D3B,#0F2920)',
+  'linear-gradient(135deg,#2B3A67,#151E38)',
+  'linear-gradient(135deg,#7C4D1B,#43280B)',
+  'linear-gradient(135deg,#4A2C5A,#261330)'
+];
+
+let catalog = [];
+let offlineMap = new Map();
+let activeTab = 'all';
+let selectedBook = null;
+let epubBook = null;
+let rendition = null;
+let currentBookId = null;
+
+const prefs = JSON.parse(localStorage.getItem('boipori_prefs') || '{}');
+prefs.theme = prefs.theme || 'paper';
+prefs.fontSize = prefs.fontSize || 105;
+prefs.fontFamily = prefs.fontFamily || "'Tiro Bangla', serif";
+prefs.flow = prefs.flow || 'paginated';
+
+function savePrefs() { localStorage.setItem('boipori_prefs', JSON.stringify(prefs)); }
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function openOverlay(id) { document.getElementById(id).classList.add('open'); }
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+});
+
+/* IndexedDB */
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('BoiporiLibraryDB', 2);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('books')) db.createObjectStore('books', { keyPath: 'id' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbGetAll() {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const req = db.transaction('books', 'readonly').objectStore('books').getAll();
+    req.onsuccess = () => res(req.result || []);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function dbPut(record) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('books', 'readwrite');
+    tx.objectStore('books').put(record);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbDelete(id) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('books', 'readwrite');
+    tx.objectStore('books').delete(id);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* Banglish Phonetic Normalizer */
+const BN_MAP = {
+  'অ':'o','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','ঋ':'ri','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou',
+  'ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng','চ':'ch','ছ':'ch','জ':'j','ঝ':'jh','ট':'t','ঠ':'th',
+  'ড':'d','ঢ':'dh','ণ':'n','ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n','প':'p','ফ':'f','ব':'b',
+  'ভ':'bh','ম':'m','য':'j','র':'r','ল':'l','শ':'sh','ষ':'sh','স':'s','হ':'h','ড়':'r','ঢ়':'rh','য়':'y',
+  'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou','ং':'ng','ঁ':''
+};
+function toPhonetic(str) {
+  return (str || '').toLowerCase().split('').map(c => BN_MAP[c] !== undefined ? BN_MAP[c] : c).join('');
+}
+
+/* Theme Setup */
+function applyTheme(id) {
+  prefs.theme = id; savePrefs();
+  document.documentElement.setAttribute('data-theme', id);
+  const t = THEMES.find(x => x.id === id) || THEMES[0];
+  document.getElementById('metaThemeColor').setAttribute('content', t.bg);
+  renderThemeChips();
+  if (rendition) applyReaderStyles();
+}
+function renderThemeChips() {
+  const html = THEMES.map(t =>
+    `<button class="theme-chip ${prefs.theme===t.id?'active':''}" style="background:${t.bg};color:${t.fg}" onclick="applyTheme('${t.id}')">${t.name}</button>`
+  ).join('');
+  document.getElementById('themeGrid').innerHTML = html;
+  document.getElementById('readerThemeGrid').innerHTML = html;
+}
+
+/* Catalog Loading */
+async function loadCatalog() {
+  const saved = await dbGetAll();
+  offlineMap = new Map(saved.map(b => [b.id, b]));
+  updateStorageMeta();
+
+  let remote = [];
+  try {
+    const res = await fetch('./books.json?t=' + Date.now());
+    if (res.ok) remote = await res.json();
+  } catch (e) {}
+
+  const map = new Map();
+  remote.forEach(b => map.set(b.id, b));
+  saved.forEach(b => {
+    if (!map.has(b.id)) map.set(b.id, { id: b.id, title: b.title, author: b.author, lang: b.lang || 'bn', cover: b.cover || '' });
+  });
+  catalog = Array.from(map.values());
+  renderGrid();
+}
+
+function updateStorageMeta() {
+  let bytes = 0;
+  offlineMap.forEach(b => bytes += (b.data ? b.data.byteLength : 0));
+  document.getElementById('dlCount').textContent = offlineMap.size;
+  document.getElementById('storageMeta').textContent = `${offlineMap.size} offline • ${(bytes/1048576).toFixed(1)} MB`;
+}
+
+function hashColor(str) {
+  let h = 0;
+  for (let i = 0; i < (str||'').length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return COVER_PALETTES[Math.abs(h) % COVER_PALETTES.length];
+}
+
+function coverMarkup(book) {
+  const off = offlineMap.get(book.id);
+  const src = (off && off.cover) || book.cover;
+  if (src) return `<img src="${src}" alt="${book.title}" loading="lazy" onerror="this.parentElement.innerHTML=fallbackCoverHTML('${encodeURIComponent(book.title)}','${encodeURIComponent(book.author||'')}','${book.lang||'bn'}')" />`;
+  return fallbackCoverHTML(encodeURIComponent(book.title), encodeURIComponent(book.author||''), book.lang||'bn');
+}
+window.fallbackCoverHTML = (t, a, l) => {
+  const title = decodeURIComponent(t), author = decodeURIComponent(a);
+  return `<div class="typo-cover" style="background:${hashColor(title)}">
+    <span class="tc-lang">${l==='en'?'English':'বাংলা'}</span>
+    <span class="tc-title">${title}</span>
+    <span class="tc-author">${author}</span>
+  </div>`;
+};
+
+function renderGrid() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const qPh = toPhonetic(q);
+  const list = catalog.filter(b => {
+    if (activeTab === 'bn' && b.lang !== 'bn') return false;
+    if (activeTab === 'en' && b.lang !== 'en') return false;
+    if (activeTab === 'downloaded' && !offlineMap.has(b.id)) return false;
+    if (!q) return true;
+    const hay = `${b.title} ${b.author}`.toLowerCase();
+    return hay.includes(q) || toPhonetic(hay).includes(qPh);
+  });
+
+  document.getElementById('catalogCount').textContent = `${list.length} books`;
+  const grid = document.getElementById('bookGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+      <h3>কোনো বই পাওয়া যায়নি</h3>
+      <p style="font-size:13px;margin:0 0 12px;">Telegram Channel-এ EPUB forward করে GitHub Actions Run করুন, অথবা নিচের বাটন থেকে আপনার ফোনের যেকোনো .epub বই খুলুন।</p>
+      <button class="btn btn-primary" style="max-width:220px;margin:0 auto;" onclick="document.getElementById('localFileInput').click()">📂 Open Local .epub</button>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(b => {
+    const isOff = offlineMap.has(b.id);
+    return `<div class="book-card" onclick="openBookDetail('${b.id}')">
+      ${coverMarkup(b)}
+      <span class="badge ${isOff?'offline':'online'}">${isOff?'Offline ✓':'↓ EPUB'}</span>
+    </div>`;
+  }).join('');
+}
+
+/* Book Detail & Fast Exact-Progress Download */
+window.openBookDetail = function(id) {
+  const book = catalog.find(b => b.id === id);
+  if (!book) return;
+  selectedBook = book;
+  document.getElementById('detailCover').innerHTML = coverMarkup(book);
+  document.getElementById('detailTitle').textContent = book.title;
+  document.getElementById('detailAuthor').textContent = book.author || 'Unknown Author';
+  document.getElementById('detailPills').innerHTML = `
+    <span class="pill">${book.lang==='en'?'English':'বাংলা'}</span>
+    ${book.sizeKB ? `<span class="pill">${book.sizeKB} KB</span>` : ''}
+  `;
+  document.getElementById('progBox').classList.remove('show');
+  renderDetailActions();
+  openOverlay('detailOverlay');
+};
+
+function renderDetailActions() {
+  const isOff = offlineMap.has(selectedBook.id);
+  const box = document.getElementById('detailActions');
+  if (isOff) {
+    box.innerHTML = `
+      <button class="btn btn-ok" onclick="startReading('${selectedBook.id}')">📖 Read Now (পড়ুন)</button>
+      <button class="btn btn-soft" onclick="exportEpub('${selectedBook.id}')">💾 Save .epub to Phone</button>
+      <button class="btn btn-danger" onclick="removeOffline('${selectedBook.id}')">🗑 Delete Offline Copy</button>
+    `;
+  } else {
+    box.innerHTML = `
+      <button class="btn btn-primary" id="btnDlNow" onclick="downloadBook('${selectedBook.id}')">⬇ Download & Read Offline</button>
+    `;
+  }
+}
+
+window.downloadBook = async function(id) {
+  const book = catalog.find(b => b.id === id);
+  if (!book || !book.epub) return showToast('EPUB path missing');
+  const btn = document.getElementById('btnDlNow');
+  if (btn) btn.disabled = true;
+
+  const progBox = document.getElementById('progBox');
+  const fill = document.getElementById('progFill');
+  const pPct = document.getElementById('progPercent');
+  const pBytes = document.getElementById('progBytes');
+  const pSpeed = document.getElementById('progSpeed');
+  progBox.classList.add('show');
+
+  try {
+    const start = performance.now();
+    const res = await fetch('./' + book.epub);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+    const total = Number(res.headers.get('Content-Length')) || (book.sizeKB ? book.sizeKB * 1024 : 0);
+    const reader = res.body.getReader();
+    const chunks = [];
+    let loaded = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      loaded += value.length;
+      const elapsed = Math.max(0.1, (performance.now() - start) / 1000);
+      const speedKB = (loaded / 1024 / elapsed).toFixed(0);
+      const pct = total ? Math.min(100, Math.round((loaded / total) * 100)) : 95;
+      fill.style.width = pct + '%';
+      pPct.textContent = pct + '%';
+      pBytes.textContent = total
+        ? `${(loaded/1024).toFixed(0)} / ${(total/1024).toFixed(0)} KB`
+        : `${(loaded/1024).toFixed(0)} KB`;
+      pSpeed.textContent = `${speedKB} KB/s`;
+    }
+
+    const buf = await new Blob(chunks).arrayBuffer();
+    const record = { ...book, data: buf, savedAt: Date.now() };
+    await dbPut(record);
+    offlineMap.set(book.id, record);
+    updateStorageMeta();
+    renderGrid();
+    renderDetailActions();
+    showToast('Saved offline! Opening book...');
+    setTimeout(() => startReading(book.id), 350);
+  } catch (err) {
+    showToast('Download failed: ' + err.message);
+    if (btn) btn.disabled = false;
+  }
+};
+
+window.removeOffline = async function(id) {
+  await dbDelete(id);
+  offlineMap.delete(id);
+  updateStorageMeta();
+  renderGrid();
+  renderDetailActions();
+  showToast('Offline copy deleted');
+};
+
+window.exportEpub = function(id) {
+  const rec = offlineMap.get(id);
+  if (!rec || !rec.data) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rec.data], { type: 'application/epub+zip' }));
+  a.download = `${rec.title}.epub`;
+  a.click();
+};
+
+/* Local .epub Import */
+document.getElementById('btnUpload').onclick = () => document.getElementById('localFileInput').click();
+document.getElementById('localFileInput').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const buf = await file.arrayBuffer();
+  const title = file.name.replace(/\.epub$/i, '');
+  const id = 'local-' + Date.now();
+  const record = { id, title, author: 'Local File', lang: /[\u0980-\u09FF]/.test(title) ? 'bn' : 'en', data: buf, savedAt: Date.now() };
+  await dbPut(record);
+  offlineMap.set(id, record);
+  catalog.unshift(record);
+  updateStorageMeta();
+  renderGrid();
+  showToast('Local EPUB added!');
+  startReading(id);
+  e.target.value = '';
+};
+
+/* EPUB Reader */
+window.startReading = async function(id) {
+  const rec = offlineMap.get(id);
+  if (!rec || !rec.data) return showToast('Please download first');
+  closeOverlay('detailOverlay');
+  currentBookId = id;
+  document.getElementById('readerTitle').textContent = rec.title;
+  document.getElementById('readerView').classList.add('open');
+
+  if (epubBook) { try { epubBook.destroy(); } catch(e){} }
+  document.getElementById('epubViewer').innerHTML = '';
+
+  epubBook = ePub(rec.data.slice(0));
+  rendition = epubBook.renderTo('epubViewer', {
+    width: '100%', height: '100%',
+    flow: prefs.flow, spread: 'none'
+  });
+
+  applyReaderStyles();
+  const savedCfi = localStorage.getItem('boipori_cfi_' + id);
+  await rendition.display(savedCfi || undefined);
+
+  rendition.on('relocated', loc => {
+    if (loc && loc.start && loc.start.cfi) {
+      localStorage.setItem('boipori_cfi_' + id, loc.start.cfi);
+      const pct = epubBook.locations.length() ? Math.round(epubBook.locations.percentageFromCfi(loc.start.cfi) * 100) : 0;
+      document.getElementById('readerProgress').textContent = pct ? `${pct}%` : 'Reading';
+    }
+  });
+
+  epubBook.ready.then(() => epubBook.locations.generate(1024));
+  epubBook.loaded.navigation.then(nav => {
+    const tocEl = document.getElementById('tocList');
+    tocEl.innerHTML = (nav.toc || []).map(item =>
+      `<button class="toc-item" onclick="jumpToc('${item.href}')">${item.label.trim()}</button>`
+    ).join('') || '<p style="padding:14px;color:var(--muted);">No chapters listed.</p>';
+  });
+};
+
+window.jumpToc = href => {
+  if (rendition) rendition.display(href);
+  document.getElementById('tocDrawer').classList.remove('open');
+};
+
+function applyReaderStyles() {
+  if (!rendition) return;
+  const t = THEMES.find(x => x.id === prefs.theme) || THEMES[0];
+  rendition.themes.default({
+    body: {
+      background: t.bg + ' !important',
+      color: t.fg + ' !important',
+      'font-family': prefs.fontFamily + ' !important',
+      'font-size': prefs.fontSize + '% !important',
+      'line-height': '1.75 !important',
+      padding: '12px 18px !important'
+    }
+  });
+  document.getElementById('fontSizeLabel').textContent = prefs.fontSize + '%';
+  document.getElementById('fontFamilySelect').value = prefs.fontFamily;
+  document.getElementById('flowSelect').value = prefs.flow;
+}
+
+/* Reader Controls & Swipe */
+document.getElementById('btnReaderBack').onclick = () => document.getElementById('readerView').classList.remove('open');
+document.getElementById('btnPrevPage').onclick = () => rendition && rendition.prev();
+document.getElementById('btnNextPage').onclick = () => rendition && rendition.next();
+document.getElementById('tapPrev').onclick = () => rendition && rendition.prev();
+document.getElementById('tapNext').onclick = () => rendition && rendition.next();
+document.getElementById('btnReaderSettings').onclick = () => openOverlay('readerSettingsOverlay');
+document.getElementById('btnReaderToc').onclick = () => document.getElementById('tocDrawer').classList.add('open');
+document.getElementById('btnCloseToc').onclick = () => document.getElementById('tocDrawer').classList.remove('open');
+document.getElementById('btnFontMinus').onclick = () => { prefs.fontSize = Math.max(80, prefs.fontSize - 10); savePrefs(); applyReaderStyles(); };
+document.getElementById('btnFontPlus').onclick = () => { prefs.fontSize = Math.min(180, prefs.fontSize + 10); savePrefs(); applyReaderStyles(); };
+document.getElementById('fontFamilySelect').onchange = e => { prefs.fontFamily = e.target.value; savePrefs(); applyReaderStyles(); };
+document.getElementById('flowSelect').onchange = e => { prefs.flow = e.target.value; savePrefs(); if (currentBookId) startReading(currentBookId); };
+
+/* National Anthem Audio + Offline Synth Fallback */
+let anthemAudio = null;
+let synthCtx = null;
+document.getElementById('btnAnthem').onclick = () => openOverlay('anthemOverlay');
+document.getElementById('btnPlayAnthem').onclick = () => {
+  stopAnthem();
+  anthemAudio = new Audio('https://upload.wikimedia.org/wikipedia/commons/b/b7/Amar_Sonar_Bangla_-_instrumental.ogg');
+  anthemAudio.play().catch(() => playOfflineAnthemMelody());
+};
+document.getElementById('btnStopAnthem').onclick = stopAnthem;
+function stopAnthem() {
+  if (anthemAudio) { anthemAudio.pause(); anthemAudio = null; }
+  if (synthCtx) { synthCtx.close(); synthCtx = null; }
+}
+function playOfflineAnthemMelody() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  synthCtx = new AC();
+  const notes = [330,370,415,440,415,370,330,294,330,370,415,370,330];
+  notes.forEach((freq, i) => {
+    const osc = synthCtx.createOscillator();
+    const gain = synthCtx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.15, synthCtx.currentTime + i * 0.45);
+    gain.gain.exponentialRampToValueAtTime(0.001, synthCtx.currentTime + (i + 1) * 0.45);
+    osc.connect(gain); gain.connect(synthCtx.destination);
+    osc.start(synthCtx.currentTime + i * 0.45);
+    osc.stop(synthCtx.currentTime + (i + 1) * 0.45);
+  });
+  showToast('Playing offline melody');
+}
+
+/* Events & Init */
+document.getElementById('btnThemeModal').onclick = () => openOverlay('themeOverlay');
+document.getElementById('btnRefresh').onclick = () => { loadCatalog(); showToast('Catalog refreshed'); };
+document.getElementById('tabBar').onclick = e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  activeTab = tab.dataset.tab;
+  renderGrid();
+};
+const searchInput = document.getElementById('searchInput');
+const searchClear = document.getElementById('searchClear');
+searchInput.oninput = () => {
+  searchClear.style.display = searchInput.value ? 'grid' : 'none';
+  renderGrid();
+};
+searchClear.onclick = () => { searchInput.value = ''; searchClear.style.display = 'none'; renderGrid(); };
+
+applyTheme(prefs.theme);
+loadCatalog();
+</script>
+</body>
+</html>
